@@ -1,4 +1,4 @@
-Hooks:PostHook(WeaponTweakData, "init", "init_sss", function (self, tweak_data)
+Hooks:PostHook(WeaponTweakData, "init", "init_sss", function(self, tweak_data)
 	self.tweak_data = tweak_data
 
 	self.lemming.CLIP_AMMO_MAX = 10
@@ -42,12 +42,12 @@ Hooks:PostHook(WeaponTweakData, "init", "init_sss", function (self, tweak_data)
 
 			-- steelsight spread is applied as a multiplier of (2 - spread) on top of standing or crouching
 			if v.spread then
-				v.spread.standing = (c.snp and 10 or (c.shotgun or c.minigun or c.lmg) and 3 or 2) * (c.akimbo and 3 or 1)
+				v.spread.standing = (c.snp and 3 or (c.shotgun or c.minigun or c.lmg) and 2 or 1) * (c.akimbo and 2 or 1)
 				v.spread.crouching = v.spread.standing * 0.75
-				v.spread.moving_standing = (c.snp and 20 or c.revolver and 8 or (c.shotgun or c.minigun or c.lmg) and 6 or c.pistol and 3 or 4) * (c.akimbo and 3 or 1)
-				v.spread.moving_crouching = v.spread.moving_standing * 0.75
+				v.spread.moving_standing = v.spread.standing * 2
+				v.spread.moving_crouching = v.spread.crouching * 2
 				v.spread.steelsight = c.snp and 1.9 or 1.5
-				v.spread.bipod = v.spread.standing * 0.5
+				v.spread.bipod = v.spread.crouching * 0.5
 			end
 
 			if v.kick then
@@ -89,7 +89,7 @@ Hooks:PostHook(WeaponTweakData, "init", "init_sss", function (self, tweak_data)
 	self.dmr_npc.trail = "effects/particles/weapons/sniper_trail"
 end)
 
-SuperSeriousShooter:difficulty_tweak(WeaponTweakData, function (self)
+SuperSeriousShooter:difficulty_tweak(WeaponTweakData, function(self)
 	local diff_i = self.tweak_data:difficulty_to_index(Global.game_settings and Global.game_settings.difficulty or "normal")
 	local turret_damage_mul = {
 		{ 0, 1 },
