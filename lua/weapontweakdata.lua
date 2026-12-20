@@ -8,7 +8,7 @@ Hooks:PostHook(WeaponTweakData, "init", "init_sss", function(self, tweak_data)
 	end
 
 	for i = 1, #self.stats.spread do
-		self.stats.spread[i] = 0.02 + (#self.stats.spread - i) * 0.06
+		self.stats.spread[i] = (#self.stats.spread - i) * 0.1
 	end
 
 	-- so we don't have to use stats_modifiers to increase damage on guns and affect weapon mods too
