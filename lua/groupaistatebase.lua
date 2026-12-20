@@ -64,3 +64,9 @@ Hooks:PostHook(GroupAIStateBase, "_remove_group_member", "_remove_group_member_s
 	group.redistributing = nil
 
 end)
+
+Hooks:PreHook(GroupAIStateBase, "propagate_alert", "propagate_alert_sss", function(self, alert_data)
+	if alert_data[1] == "bullet" and alert_data[3] then
+		alert_data[3] = math.max(alert_data[3], 200)
+	end
+end)
