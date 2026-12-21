@@ -1,10 +1,19 @@
-Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
-	self.smoke_and_flash_grenade_timeout = { 7.5, 15 }
-	self.min_grenade_timeout = 10
-	self.no_grenade_push_delay = 10
+local function multiply_value(val, mul)
+	if type(val) == "number" then
+		return val * mul
+	elseif type(val) == "table" then
+		return table.collect(val, function(v) return multiply_value(v, mul) end)
+	else
+		return val
+	end
+end
 
-	local force = self.besiege.assault.force
-	self.besiege.assault.force = { force[1] * 0.35, force[2] * 0.35, force[3] * 0.35 }
+Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
+	self.smoke_and_flash_grenade_timeout = multiply_value(self.smoke_and_flash_grenade_timeout, 0.75)
+	self.min_grenade_timeout = multiply_value(self.min_grenade_timeout, 0.75)
+	self.no_grenade_push_delay = multiply_value(self.no_grenade_push_delay, 1.25)
+
+	self.besiege.assault.force = multiply_value(self.besiege.assault.force, 0.35)
 
 	local one_down = Global.game_settings and Global.game_settings.one_down
 	for special, limit in pairs(self.special_unit_spawn_limits) do
@@ -34,7 +43,7 @@ Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
 							elseif self.unit_categories[data.unit].special_type then
 								data.amount_max = 1
 								data.amount_min = math.min(data.amount_max, data.amount_min or 0)
-								data.freq = data.freq * 0.75
+								data.freq = multiply_value(data.freq, 0.75)
 								if data.amount_min > 0 then
 									local special_weight = special_weights[self.unit_categories[data.unit].special_type] or special_weights.default
 									if not special_group_weight or special_weight[1] < special_group_weight[1] then
@@ -48,7 +57,7 @@ Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
 							assault_state.groups[group_name] = nil
 							removed_groups[group_name] = true
 						elseif special_group_weight then
-							assault_state.groups[group_name] = table.collect(weights, function(w) return w * special_group_weight[2] end)
+							assault_state.groups[group_name] = multiply_value(weights, special_group_weight[2])
 						end
 					elseif removed_groups[group_name] then
 						assault_state.groups[group_name] = nil
