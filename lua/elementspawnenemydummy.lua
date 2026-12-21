@@ -54,7 +54,7 @@ function ElementSpawnEnemyDummy:produce(params, ...)
 	end
 
 	local enemy_name = self._possible_enemies and self._possible_enemies[1] or self._patched_enemy_name or self._enemy_name
-	local replacement = self.sss_replacements[enemy_name:key()]
+	local replacement = enemy_name and self.sss_replacements[enemy_name:key()]
 	if not replacement then
 		return produce_original(self, params, ...)
 	end
