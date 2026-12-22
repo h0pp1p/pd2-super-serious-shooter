@@ -8,7 +8,7 @@ Hooks:PostHook(WeaponTweakData, "init", "init_sss", function(self, tweak_data)
 	end
 
 	for i = 1, #self.stats.spread do
-		self.stats.spread[i] = (#self.stats.spread - i) * 0.1
+		self.stats.spread[i] = (#self.stats.spread - i) * 0.075
 	end
 
 	-- so we don't have to use stats_modifiers to increase damage on guns and affect weapon mods too
@@ -40,14 +40,15 @@ Hooks:PostHook(WeaponTweakData, "init", "init_sss", function(self, tweak_data)
 				v.AMMO_MAX = v.CLIP_AMMO_MAX * v.NR_CLIPS_MAX
 			end
 
-			-- steelsight spread is applied as a multiplier of (2 - spread) on top of standing or crouching
+			-- all spread is additive in SSS
 			if v.spread then
-				v.spread.standing = (c.snp and 3 or (c.shotgun or c.minigun or c.lmg) and 2 or 1) * (c.akimbo and 2 or 1)
-				v.spread.crouching = v.spread.standing * 0.75
-				v.spread.moving_standing = v.spread.standing * 2
-				v.spread.moving_crouching = v.spread.crouching * 2
-				v.spread.steelsight = c.snp and 1.9 or 1.5
-				v.spread.bipod = v.spread.crouching * 0.5
+				local base = (c.akimbo and 4 or c.snp and 3 or (c.grenade_launcher or c.minigun or c.lmg) and 2 or 1)
+				v.spread.standing = base
+				v.spread.crouching = base * 0.5
+				v.spread.moving_standing = base * 3
+				v.spread.moving_crouching = base * 1.5
+				v.spread.bipod = 0
+				v.spread.steelsight = 1 -- handled in NewRaycastWeaponBase
 			end
 
 			if v.kick then

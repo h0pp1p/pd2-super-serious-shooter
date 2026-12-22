@@ -11,12 +11,12 @@ end)
 
 function NewRaycastWeaponBase:_get_spread_from_number(unit, current_state, spread_mod)
 	local spread = self:_get_spread_indices(current_state)
-	local offset = (current_state._moving and 1 or 0.5) * (current_state:in_steelsight() and 0.25 or 1)
-	return math.max((spread + offset) * spread_mod - offset, 0)
+	local mul = current_state:in_steelsight() and 0.05 or 1
+	return math.max(spread + spread_mod * mul, 0)
 end
 
 function NewRaycastWeaponBase:_get_spread_from_table(unit, current_state, spread_mod)
 	local spread_x, spread_y = self:_get_spread_indices(current_state)
-	local offset = (current_state._moving and 1 or 0.5) * (current_state:in_steelsight() and 0.25 or 1)
-	return math.max((spread_x + offset) * spread_mod[1] - offset, 0), math.max((spread_y + offset) * spread_mod[2] - offset, 0)
+	local mul = current_state:in_steelsight() and 0.05 or 1
+	return math.max(spread_x + spread_mod[1] * mul, 0), math.max(spread_y + spread_mod[2] * mul, 0)
 end
