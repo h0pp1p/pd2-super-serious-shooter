@@ -2,7 +2,7 @@ local _presets_original = CharacterTweakData._presets
 function CharacterTweakData:_presets(tweak_data, ...)
 	local presets = _presets_original(self, tweak_data, ...)
 
-	presets.gang_member_damage.MIN_DAMAGE_INTERVAL = 0.05
+	presets.gang_member_damage.MIN_DAMAGE_INTERVAL = 0.1
 	presets.gang_member_damage.REGENERATE_TIME = 2
 	presets.gang_member_damage.REGENERATE_TIME_AWAY = 2
 	presets.gang_member_damage.hurt_severity.bullet.health_reference = "full"
