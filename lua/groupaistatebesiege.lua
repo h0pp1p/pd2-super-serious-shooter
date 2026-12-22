@@ -19,27 +19,35 @@ Hooks:PreHook(GroupAIStateBesiege, "_upd_groups", "_upd_groups_sss", function(se
 		return want_shield
 	end
 
-	local function in_area(unit, area)
-		local nav_seg = unit:movement():nav_tracker():nav_segment()
-		if area.nav_segs[nav_seg] then
-			return true
+	local function is_valid_shield_group(group, team, objective, area)
+		if not group.has_spawned or group.size >= math.max(group.initial_size, 3) then
+			return false
+		elseif team and group.team.id ~= team.id and not group.team.friends[team.id] and not team.friends[group.team.id] then
+			return false
+		elseif objective and group.objective and objective.type ~= group.objective.type then
+			return false
 		end
-		for _, v in pairs(area.neighbours) do
-			if v.nav_segs[nav_seg] then
-				return true
+		for _, s_data in pairs(group.units) do
+			if s_data.tactics_map and s_data.tactics_map.shield then
+				local nav_seg = s_data.unit:movement():nav_tracker():nav_segment()
+				if area.nav_segs[nav_seg] then
+					return true
+				end
+				for _, v in pairs(area.neighbours) do
+					if v.nav_segs[nav_seg] then
+						return true
+					end
+				end
 			end
 		end
 	end
 
-	local function get_shield_group(u_data, grp_objective)
-		local my_area = self:get_area_from_nav_seg_id(u_data.unit:movement():nav_tracker():nav_segment())
+	local function get_shield_group(u_data, objective)
+		local area = self:get_area_from_nav_seg_id(u_data.unit:movement():nav_tracker():nav_segment())
+		local team = u_data.unit:movement():team()
 		for _, group in pairs(self._groups) do
-			if group.has_spawned and group.size < math.max(group.initial_size, 3) and (not grp_objective or not group.objective or grp_objective.type == group.objective.type) then
-				for _, s_data in pairs(group.units) do
-					if s_data.tactics_map and s_data.tactics_map.shield and in_area(s_data.unit, my_area) then
-						return group
-					end
-				end
+			if is_valid_shield_group(group, team, objective, area) then
+				return group
 			end
 		end
 	end
@@ -47,12 +55,11 @@ Hooks:PreHook(GroupAIStateBesiege, "_upd_groups", "_upd_groups_sss", function(se
 	for _, group in pairs(self._groups) do
 		if needs_shield(group) then
 			for u_key, u_data in pairs(group.units) do
-				local shield_group = get_shield_group(u_data, group.objective)
-				if shield_group then
-					self:_remove_group_member(group, u_key, false)
-					self:_add_group_member(shield_group, u_key)
-					if not self._groups[group.id] then
-						break
+				if u_data.tactics_map and u_data.tactics_map.shield_cover then
+					local shield_group = get_shield_group(u_data, group.objective)
+					if shield_group then
+						self:_remove_group_member(group, u_key, false)
+						self:_add_group_member(shield_group, u_key)
 					end
 				end
 			end

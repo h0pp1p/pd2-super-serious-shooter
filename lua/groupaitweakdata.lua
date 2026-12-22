@@ -28,9 +28,9 @@ Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
 	end
 
 	local special_weights = {
-		tank = { 1, 0.35 },
-		shield = { 2, 0.65 },
-		default = { 3, 0.5 }
+		tank = { prio = 1, mul = 0.35 },
+		shield = { prio = 2, mul = 0.65 },
+		default = { prio = 3, mul = 0.5 }
 	}
 	local remove_units = {
 		marshal_marksman = true,
@@ -53,26 +53,28 @@ Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
 					if group then
 						local special_group_weight
 						for i, data in table.reverse_ipairs(group.spawn) do
-							local special_type = self.unit_categories[data.unit].special_type
 							if remove_units[data.unit] then
 								table.remove(group.spawn, i)
-							elseif special_type then
-								data.amount_max = 1
-								data.amount_min = math.min(data.amount_max, data.amount_min or 0)
-								data.freq = multiply_value(data.freq, 0.75)
-								if data.amount_min > 0 then
-									local special_weight = special_weights[special_type] or special_weights.default
-									if not special_group_weight or special_weight[1] < special_group_weight[1] then
-										special_group_weight = special_weight
+							else
+								local special_type = self.unit_categories[data.unit].special_type
+								if special_type then
+									data.amount_max = 1
+									data.amount_min = math.min(data.amount_max, data.amount_min or 0)
+									data.freq = multiply_value(data.freq, 0.75)
+									if data.amount_min > 0 then
+										local special_weight = special_weights[special_type] or special_weights.default
+										if not special_group_weight or special_weight.prio < special_group_weight.prio then
+											special_group_weight = special_weight
+										end
 									end
 								end
-							end
-							if shield_providers[special_type] and not table.contains(data.tactics, "shield") then
-								data.tactics = clone(data.tactics)
-								table.insert(data.tactics, "shield")
-							elseif not shield_deniers[special_type] and not table.contains(data.tactics, "shield_cover") then
-								data.tactics = clone(data.tactics)
-								table.insert(data.tactics, "shield_cover")
+								if shield_providers[special_type] and not table.contains(data.tactics, "shield") then
+									data.tactics = clone(data.tactics)
+									table.insert(data.tactics, "shield")
+								elseif not shield_deniers[special_type] and not table.contains(data.tactics, "shield_cover") then
+									data.tactics = clone(data.tactics)
+									table.insert(data.tactics, "shield_cover")
+								end
 							end
 						end
 						if #group.spawn == 0 then
@@ -80,7 +82,7 @@ Hooks:PostHook(GroupAITweakData, "init", "init_sss", function(self)
 							assault_state.groups[group_name] = nil
 							removed_groups[group_name] = true
 						elseif special_group_weight then
-							assault_state.groups[group_name] = multiply_value(weights, special_group_weight[2])
+							assault_state.groups[group_name] = multiply_value(weights, special_group_weight.mul)
 						end
 					elseif removed_groups[group_name] then
 						assault_state.groups[group_name] = nil
