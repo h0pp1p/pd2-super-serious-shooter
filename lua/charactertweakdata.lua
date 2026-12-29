@@ -107,6 +107,8 @@ SuperSeriousShooter:difficulty_tweak(CharacterTweakData, function(self)
 	self.triad_boss.player_health_scaling_mul = 1.25
 	self.deep_boss.HEALTH_INIT = 300
 	self.deep_boss.player_health_scaling_mul = 1.25
+	self.auctioneer_boss.HEALTH_INIT = 300
+	self.auctioneer_boss.player_health_scaling_mul = 1.25
 
 	self.swat.surrender = self.presets.surrender.normal
 	self.heavy_swat.surrender = self.presets.surrender.hard
