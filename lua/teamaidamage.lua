@@ -9,6 +9,8 @@ Hooks:OverrideFunction(TeamAIDamage, "_regenerated", function (self)
 		self._fatal = nil
 
 		self._regenerate_t = nil
+
+		self._next_allowed_dmg_t = managers.player:player_timer():time() + 6
 	else
 		self._health = math.min(self._health + self._HEALTH_INIT * 0.1, self._HEALTH_INIT)
 		self._health_ratio = self._health / self._HEALTH_INIT
